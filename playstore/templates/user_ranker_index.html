@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Competitor Ranking Tool</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #007bff;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        h3 {
+            color: #333;
+            margin-top: 25px;
+        }
+        .input-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        textarea {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            resize: vertical;
+            min-height: 80px;
+            font-size: 1em;
+        }
+        button {
+            padding: 10px 15px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        .results-box {
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+            margin-top: 20px;
+        }
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+            margin-bottom: 15px;
+            border: 1px solid #dc3545;
+            padding: 10px;
+            border-radius: 4px;
+            background-color: #f8d7da;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #e9ecef;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Competitor Ranking Tool (Ollama AI)</h1>
+        
+        <p>This tool ranks quick-commerce apps (Blinkit, Zepto, JioMart, etc.) based on your specific priority, analyzing customer sentiment data.</p>
+        
+        <!-- Flash Messages for Errors -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="error">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Input Form -->
+        <form action="{{ url_for('rank_apps') }}" method="POST" class="input-form">
+            <label for="user_priority"><strong>What is your top priority when using a grocery app?</strong></label>
+            <textarea id="user_priority" name="user_priority" 
+                      placeholder="e.g., 'Which app is best for low prices and customer service?'" required></textarea>
+            
+            <button type="submit">Analyze & Rank Apps</button>
+        </form>
+
+        <!-- LLM Ranking Report Results -->
+        {% if ranking_report %}
+            <h2>📊 Ranking Results</h2>
+            <p><strong>Your Priority:</strong> <em>{{ user_input }}</em> (Ranked by: <strong>{{ metric_used }}</strong>)</p>
+
+            <div class="results-box">
+                <!-- Justification Paragraph from LLM -->
+                {{ ranking_report | safe }}
+            </div>
+
+            <!-- Full Scorecard Table -->
+            <h3>Performance Scorecard (Normalized 0-1)</h3>
+            <p>This table shows the raw data used for ranking (Higher score = Better performance in that metric).</p>
+            <!-- Render the Pandas DataFrame as HTML -->
+            {{ scorecard_html | safe }}
+        {% else %}
+            <h3>Data Status</h3>
+            <p>{{ scorecard_html | safe }}</p>
+            <p>Enter your priority above to begin the AI analysis.</p>
+        {% endif %}
+
+        <p style="margin-top: 40px; font-size: 0.8em; color: #666;">
+            <a href="http://127.0.0.1:5000/" target="_blank">Switch to Business Report Generator (Port 5000)</a>
+        </p>
+
+    </div>
+</body>
+</html>
